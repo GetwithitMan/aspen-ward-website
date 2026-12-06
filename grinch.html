@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grinch-tastic Christmas Party · Aspen Ward</title>
+<meta name="description" content="Aspen Ward's Grinch-tastic evening of fun, food and holiday cheer. Saturday, December 19, 6:00 PM at the Fruita Building.">
+<meta property="og:title" content="Grinch-tastic Christmas Party · Aspen Ward">
+<meta property="og:description" content="Fun, food and holiday cheer. Saturday, December 19, 6:00 PM, Fruita Building. Wear your grinchiest spirit!">
+<meta property="og:url" content="https://www.aspenward.com/grinch">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#3f7a1f">
+<link rel="canonical" href="https://www.aspenward.com/grinch">
+<link rel="icon" href="/public/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/public/assets/fonts/plus-jakarta-sans-var.woff2">
+<link rel="stylesheet" href="/public/assets/fonts/fonts.css">
+<style>
+  :root {
+    --green: #3f7a1f;
+    --green-bright: #6fae2e;
+    --green-pale: #e6f2d3;
+    --red: #c4202f;
+    --red-dark: #951722;
+    --cream: #fff8e8;
+    --ink: #22301a;
+    --gold: #f2b51c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12px 12px, rgba(255,255,255,.55) 5px, transparent 6px) 0 0 / 36px 36px,
+      var(--green-bright);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Snow */
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  .wrap {
+    position: relative; z-index: 1;
+    max-width: 640px; margin: 0 auto;
+    padding: max(18px, env(safe-area-inset-top)) 16px 40px;
+  }
+
+  .card {
+    background: var(--cream);
+    border: 4px solid var(--red);
+    border-radius: 22px;
+    box-shadow: 0 0 0 6px var(--cream), 0 0 0 9px var(--green), 0 14px 30px rgba(0,0,0,.25);
+    padding: 26px 20px;
+    margin: 22px 6px;
+    text-align: center;
+  }
+
+  .ward {
+    font-weight: 700; letter-spacing: .02em; font-size: 1.05rem;
+    color: var(--ink); margin: 0;
+  }
+  .ward .flake { color: var(--green); }
+  .join { margin: 4px 0 0; font-size: 1.15rem; }
+
+  h1 {
+    margin: 6px 0 4px;
+    font-size: clamp(3rem, 15vw, 5.2rem);
+    line-height: .92;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(196,32,47,.25);
+    transform: rotate(-2deg);
+  }
+  h1 span { display: block; }
+  h1 span + span { transform: rotate(3deg) translateX(6%); }
+
+  .tag { font-size: 1.15rem; margin: 14px 0 0; }
+  .tag b { color: var(--red); font-size: 1.5rem; display: block; line-height: 1.15; }
+
+  .heart-rule { color: var(--red); margin: 14px auto 0; font-size: 1.2rem; }
+  .heart-rule::before, .heart-rule::after {
+    content: ""; display: inline-block; width: 70px; height: 3px; border-radius: 2px;
+    background: var(--red); vertical-align: middle; margin: 0 10px;
+  }
+
+  /* Countdown */
+  .count-label { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; color: var(--red); margin: 0 0 10px; }
+  .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .count div {
+    background: var(--green); color: #fff; border-radius: 14px; padding: 10px 2px 8px;
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.18);
+  }
+  .count strong { display: block; font-size: clamp(1.7rem, 9vw, 2.4rem); line-height: 1; font-variant-numeric: tabular-nums; }
+  .count small { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .9; }
+  .count-msg { font-size: 1.6rem; font-weight: 700; color: var(--green); margin: 4px 0; }
+
+  /* Details */
+  .details { display: grid; gap: 10px; text-align: left; }
+  .detail {
+    display: flex; align-items: center; gap: 14px;
+    border: 2px dashed var(--red); border-radius: 16px; padding: 12px 14px; background: #fff;
+  }
+  .detail .ico { font-size: 1.9rem; width: 2.2rem; text-align: center; flex: none; }
+  .detail p { margin: 0; }
+  .detail .k { color: var(--green); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; }
+  .detail .v { font-size: 1.3rem; font-weight: 700; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 16px; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer; text-decoration: none;
+    font: inherit; font-weight: 700; font-size: 1rem;
+    padding: 12px 18px; border-radius: 999px;
+    background: var(--red); color: #fff;
+    box-shadow: 0 4px 0 var(--red-dark);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
+  .btn.green { background: var(--green); box-shadow: 0 4px 0 #2b5714; }
+  .btn.green:active { box-shadow: 0 1px 0 #2b5714; }
+
+  h2 {
+    margin: 0 0 6px; font-size: 1.6rem; color: var(--red); line-height: 1.15;
+  }
+  .lead { margin: 0 0 14px; font-size: 1.02rem; }
+
+  /* Heart game */
+  .heart-stage { height: 230px; display: grid; place-items: center; position: relative; }
+  #heart {
+    appearance: none; border: 0; background: none; cursor: pointer; padding: 0;
+    width: 220px; height: 200px; display: grid; place-items: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #heart svg {
+    width: 220px; height: 200px;
+    transform: scale(var(--s, .28));
+    transition: transform .35s cubic-bezier(.34, 1.8, .5, 1);
+    filter: drop-shadow(0 4px 0 var(--red-dark));
+  }
+  #heart.beat svg { animation: beat .35s ease; }
+  @keyframes beat { 50% { transform: scale(calc(var(--s, .28) * 1.12)); } }
+  .meter { height: 14px; background: #fff; border: 2px solid var(--green); border-radius: 99px; overflow: hidden; max-width: 320px; margin: 4px auto 8px; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green-bright), var(--red)); transition: width .3s; }
+  #heart-msg { min-height: 1.6em; font-weight: 700; font-size: 1.15rem; margin: 0; color: var(--green); }
+
+  /* Dress-up ideas */
+  .ideas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ideas li {
+    background: var(--green-pale); border-radius: 14px; padding: 12px 8px; font-weight: 600; font-size: .98rem;
+  }
+  .ideas li span { display: block; font-size: 1.9rem; margin-bottom: 2px; }
+
+  /* Spirit picker */
+  .spin-out {
+    min-height: 3.4em; display: grid; place-items: center;
+    font-size: 1.25rem; font-weight: 700; color: var(--ink);
+    background: #fff; border: 3px solid var(--green); border-radius: 16px; padding: 10px 14px; margin-bottom: 4px;
+  }
+
+  .sign {
+    display: inline-block; background: #e2a54b; color: #4a2a08;
+    border: 3px solid #7a4a14; border-radius: 8px; padding: 8px 18px;
+    font-weight: 700; font-size: 1.15rem; transform: rotate(-3deg);
+    box-shadow: 0 4px 0 #7a4a14;
+  }
+  .sign b { color: var(--green); display: block; font-size: 1.5rem; text-transform: uppercase; }
+
+  footer { text-align: center; color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  footer a { color: #fff; }
+
+  /* Confetti */
+  .confetti { position: fixed; top: -12px; width: 10px; height: 14px; z-index: 5; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #snow { display: none; }
+    #heart svg { transition: none; }
+    #heart.beat svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap">
+
+  <section class="card" aria-labelledby="title">
+    <p class="ward"><span class="flake">❄</span> Aspen Ward <span class="flake">❄</span></p>
+    <p class="join">Join us for a</p>
+    <h1 id="title"><span>Grinch-</span><span>tastic</span></h1>
+    <p class="tag">evening filled with<b>fun, food &amp; holiday cheer!</b></p>
+    <div class="heart-rule" aria-hidden="true">♥</div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <p class="count-label" id="count-label">The party starts in</p>
+    <div class="count" id="count">
+      <div><strong id="d">--</strong><small>days</small></div>
+      <div><strong id="h">--</strong><small>hours</small></div>
+      <div><strong id="m">--</strong><small>mins</small></div>
+      <div><strong id="s">--</strong><small>secs</small></div>
+    </div>
+    <p class="count-msg" id="count-msg" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="when">
+    <h2 id="when">When &amp; where</h2>
+    <div class="details">
+      <div class="detail"><span class="ico" aria-hidden="true">📅</span><div><p class="k">Date</p><p class="v">Saturday, December 19</p></div></div>
+      <div class="detail"><span class="ico" aria-hidden="true">🕕</span><div><p class="k">Time</p><p class="v">6:00 PM</p></div></div>
+      <div class="detail"><span class="ico" aria-hidden="true">📍</span><div><p class="k">Location</p><p class="v">Fruita Building</p></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="add-cal" type="button">Add to my calendar</button>
+      <button class="btn green" id="share" type="button">Send to a friend</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="grow">
+    <h2 id="grow">Grow a heart!</h2>
+    <p class="lead">This little heart is two sizes too small. Tap it to make it grow.</p>
+    <div class="heart-stage">
+      <button id="heart" type="button" aria-label="Tap to grow the heart">
+        <svg viewBox="0 0 220 200" aria-hidden="true">
+          <path fill="#c4202f" d="M110 190C40 140 6 104 6 62 6 30 30 8 60 8c22 0 39 12 50 30C121 20 138 8 160 8c30 0 54 22 54 54 0 42-34 78-104 128z"/>
+          <path fill="#ffffff" opacity=".35" d="M48 40c-14 6-22 20-20 36 8-16 18-26 34-30-4-4-8-6-14-6z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <p id="heart-msg">Tap the heart</p>
+  </section>
+
+  <section class="card" aria-labelledby="dress">
+    <div class="sign">Wear your<b>grinchiest</b>spirit!</div>
+    <h2 id="dress" style="margin-top:20px">Dress-up ideas</h2>
+    <p class="lead">Dressing up is optional. Here are some fun ways to join in:</p>
+    <ul class="ideas">
+      <li><span aria-hidden="true">💚</span>Wear something green</li>
+      <li><span aria-hidden="true">🎅</span>A Santa hat</li>
+      <li><span aria-hidden="true">🧶</span>Your ugliest Christmas sweater</li>
+      <li><span aria-hidden="true">🧦</span>Fuzzy holiday socks</li>
+      <li><span aria-hidden="true">🎀</span>Red and white stripes</li>
+      <li><span aria-hidden="true">😏</span>Your best sneaky grin</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="mood">
+    <h2 id="mood">What's your grinch mood today?</h2>
+    <p class="lead">Press the button to find out.</p>
+    <div class="spin-out" id="mood-out" aria-live="polite">🎄</div>
+    <div class="btns"><button class="btn" id="mood-btn" type="button">Tell me!</button></div>
+  </section>
+
+  <footer>
+    <p>See you on the 19th! ♥</p>
+    <p><a href="/">Aspen Ward home</a></p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Countdown (6:00 PM Mountain = 01:00 UTC next day) ---------- */
+  const START = Date.UTC(2026, 11, 20, 1, 0, 0);
+  const END = START + 3 * 60 * 60 * 1000;
+  const el = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    const now = Date.now();
+    if (now >= START) {
+      el('count').hidden = true;
+      el('count-label').hidden = true;
+      const msg = el('count-msg');
+      msg.hidden = false;
+      msg.textContent = now < END ? "It's party time! 🎉 Come on in!" : 'Thanks for coming! Merry Christmas! 🎄';
+      return false;
+    }
+    let t = Math.floor((START - now) / 1000);
+    const d = Math.floor(t / 86400); t -= d * 86400;
+    const h = Math.floor(t / 3600); t -= h * 3600;
+    const m = Math.floor(t / 60); const s = t - m * 60;
+    el('d').textContent = d; el('h').textContent = pad(h); el('m').textContent = pad(m); el('s').textContent = pad(s);
+    return true;
+  }
+  if (tick()) { const timer = setInterval(() => { if (!tick()) clearInterval(timer); }, 1000); }
+
+  /* ---------- Add to calendar (.ics) ---------- */
+  el('add-cal').addEventListener('click', () => {
+    const ics = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Aspen Ward//Christmas Party//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      'UID:grinch-2026@aspenward.com',
+      'DTSTAMP:20261206T000000Z',
+      'DTSTART:20261220T010000Z',
+      'DTEND:20261220T030000Z',
+      'SUMMARY:Aspen Ward Grinch-tastic Christmas Party',
+      'LOCATION:Fruita Building',
+      'DESCRIPTION:Fun\\, food & holiday cheer! Wear your grinchiest spirit. https://www.aspenward.com/grinch',
+      'END:VEVENT', 'END:VCALENDAR'
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'aspen-ward-christmas-party.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  });
+
+  /* ---------- Share ---------- */
+  const shareBtn = el('share');
+  const shareData = {
+    title: 'Aspen Ward Grinch-tastic Christmas Party',
+    text: 'Fun, food & holiday cheer! Saturday, Dec 19, 6:00 PM at the Fruita Building.',
+    url: 'https://www.aspenward.com/grinch'
+  };
+  shareBtn.addEventListener('click', async () => {
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch (e) { /* closed */ }
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareData.url);
+      shareBtn.textContent = 'Link copied!';
+      setTimeout(() => { shareBtn.textContent = 'Send to a friend'; }, 2000);
+    }
+  });
+
+  /* ---------- Confetti ---------- */
+  function confetti(n) {
+    if (reduceMotion) return;
+    const colors = ['#c4202f', '#6fae2e', '#f2b51c', '#ffffff', '#3f7a1f'];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+      c.style.animationDelay = (Math.random() * .4) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4500);
+    }
+  }
+
+  /* ---------- Grow a heart ---------- */
+  const heart = el('heart');
+  const svg = heart.querySelector('svg');
+  const meter = el('meter');
+  const msg = el('heart-msg');
+  const GOAL = 15;
+  const lines = [
+    [1, 'It moved! Keep going!'],
+    [4, 'Getting warmer…'],
+    [8, 'It’s growing!'],
+    [12, 'Almost there!'],
+  ];
+  let taps = 0;
+  heart.addEventListener('click', () => {
+    if (taps >= GOAL) { taps = 0; }
+    taps++;
+    const scale = .28 + (taps / GOAL) * .72;
+    svg.style.setProperty('--s', scale.toFixed(3));
+    meter.style.width = (taps / GOAL * 100) + '%';
+    heart.classList.remove('beat'); void heart.offsetWidth; heart.classList.add('beat');
+    if (navigator.vibrate) navigator.vibrate(12);
+    if (taps === GOAL) {
+      msg.textContent = 'Your heart grew three sizes! 💚 Tap to play again.';
+      confetti(80);
+    } else {
+      const line = lines.filter(l => taps >= l[0]).pop();
+      msg.textContent = line ? line[1] : 'Tap the heart';
+    }
+    heart.setAttribute('aria-label', `Heart size ${taps} of ${GOAL}. Tap to grow it.`);
+  });
+
+  /* ---------- Grinch mood ---------- */
+  const moods = [
+    '😏 Sneaky, but secretly sweet',
+    '🎁 Nice. Suspiciously nice.',
+    '🍪 Here for the treats',
+    '🎄 Full of holiday cheer!',
+    '🧦 Cozy and a little grumpy',
+    '❤️ Heart growing by the minute',
+    '🎶 Can’t stop humming carols',
+    '😴 Needs a nap before the party',
+    '🌟 Ready to light up the room',
+    '🎅 On the nice list (barely)',
+  ];
+  let last = -1;
+  el('mood-btn').addEventListener('click', () => {
+    let i;
+    do { i = Math.floor(Math.random() * moods.length); } while (i === last);
+    last = i;
+    el('mood-out').textContent = moods[i];
+    confetti(20);
+  });
+
+  /* ---------- Snow ---------- */
+  if (!reduceMotion) {
+    const cv = el('snow');
+    const ctx = cv.getContext('2d');
+    let w, h, flakes;
+    function size() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      flakes = Array.from({ length: Math.round(w / 9) }, () => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: 1 + Math.random() * 2.6, v: .4 + Math.random() * 1.1, drift: Math.random() * Math.PI * 2
+      }));
+    }
+    size();
+    window.addEventListener('resize', size);
+    (function frame() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      for (const f of flakes) {
+        f.y += f.v; f.drift += .01; f.x += Math.sin(f.drift) * .4;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    })();
+  }
+})();
+</script>
+</body>
+</html>

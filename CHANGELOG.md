@@ -1,5 +1,19 @@
 # Changelog
 
+## December 6, 2026 (part 4)
+
+### Christmas party page: /grinch
+
+New page `grinch.html` (served at `aspenward.com/grinch`) for the Grinch-tastic ward Christmas party,
+Saturday December 19, 6:00 PM, Fruita Building. Made for families who scan the QR code in the printed
+program: falling snow, a live countdown, date/time/place, Add to my calendar (.ics) and Send to a
+friend, a tap-to-grow heart game, dress-up ideas and a random "grinch mood" button. No character
+artwork is used, only colours and wording in the spirit of the flyer. Self-contained (no Firebase),
+so it keeps working on its own; after the party the countdown says thanks.
+
+The program points to it through an announcement whose link is `https://aspenward.com/grinch`
+(the QR prints from that link) and the "Ward Christmas Party" event links to it too.
+
 ## December 6, 2026 (part 3)
 
 ### Program Cover: upload a picture for one week
