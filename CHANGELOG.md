@@ -1,5 +1,16 @@
 # Changelog
 
+## December 6, 2026 (part 5)
+
+### Party page: tap-to-color pictures
+
+`/grinch` gains a **Tap to color!** section with six original line drawings (Christmas tree,
+snowman, present, gingerbread house, stocking, hot cocoa), drawn as inline SVG. Each tap on a part
+cycles it through ten colors; a meter and "3 of 12 colored" show progress. When every part has a
+color the picture gets a ✓ on its tab, confetti falls and **Next picture** jumps to the next
+unfinished one. Colors are remembered while switching pictures (not between visits). No character
+artwork: the pictures are generic Christmas objects.
+
 ## December 6, 2026 (part 4)
 
 ### Christmas party page: /grinch

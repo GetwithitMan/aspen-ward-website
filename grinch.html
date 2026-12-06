@@ -147,6 +147,27 @@
   .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green-bright), var(--red)); transition: width .3s; }
   #heart-msg { min-height: 1.6em; font-weight: 700; font-size: 1.15rem; margin: 0; color: var(--green); }
 
+  /* Tap to color */
+  .pic-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 10px; }
+  .pic-tab {
+    appearance: none; font: inherit; cursor: pointer; position: relative;
+    background: #fff; border: 3px solid var(--green-pale); border-radius: 12px;
+    font-size: 1.6rem; padding: 6px 0; line-height: 1.2;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pic-tab[aria-selected="true"] { border-color: var(--green); background: var(--green-pale); }
+  .pic-tab.done::after {
+    content: "✓"; position: absolute; top: -8px; right: -6px;
+    background: var(--red); color: #fff; font-size: .7rem; font-weight: 700;
+    width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  }
+  .color-stage { background: #fff; border: 3px solid var(--green); border-radius: 18px; padding: 8px; }
+  #color-svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; touch-action: manipulation; }
+  #color-svg .c { fill: #fff; stroke: #222; stroke-width: 3; stroke-linejoin: round; cursor: pointer; transition: fill .15s; -webkit-tap-highlight-color: transparent; }
+  #color-svg .line { fill: none; stroke: #222; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  #color-svg .ink { fill: #222; pointer-events: none; }
+  .color-msg { min-height: 1.6em; font-weight: 700; font-size: 1.1rem; margin: 0; color: var(--green); }
+
   /* Dress-up ideas */
   .ideas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .ideas li {
@@ -233,6 +254,21 @@
     </div>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <p id="heart-msg">Tap the heart</p>
+  </section>
+
+  <section class="card" aria-labelledby="color-h">
+    <h2 id="color-h">Tap to color!</h2>
+    <p class="lead">Tap any part of the picture. Each tap gives it a new color. Color every part to finish!</p>
+    <div class="pic-tabs" id="pic-tabs" role="tablist" aria-label="Pick a picture"></div>
+    <div class="color-stage">
+      <svg id="color-svg" viewBox="0 0 200 200" role="img" aria-label="Coloring picture"></svg>
+    </div>
+    <div class="meter" aria-hidden="true"><i id="color-meter"></i></div>
+    <p id="color-msg" class="color-msg">Tap the picture to start</p>
+    <div class="btns">
+      <button class="btn green" id="color-next" type="button" hidden>Next picture ▶</button>
+      <button class="btn" id="color-reset" type="button">Start over</button>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="dress">
@@ -374,6 +410,167 @@
     }
     heart.setAttribute('aria-label', `Heart size ${taps} of ${GOAL}. Tap to grow it.`);
   });
+
+  /* ---------- Tap to color ---------- */
+  // Each picture is plain SVG in a 200x200 box. Shapes with class "c" are tappable;
+  // "line" and "ink" are outline details that can't be colored.
+  const PICTURES = [
+    { name: 'Christmas tree', emoji: '🎄', svg: `
+      <polygon class="c" points="100,100 40,165 160,165"/>
+      <polygon class="c" points="100,62 55,120 145,120"/>
+      <polygon class="c" points="100,34 70,80 130,80"/>
+      <rect class="c" x="88" y="165" width="24" height="18"/>
+      <polygon class="c" points="72,183 128,183 120,198 80,198"/>
+      <polygon class="c" points="100,6 105,19 119,19 108,28 112,41 100,33 88,41 92,28 81,19 95,19"/>
+      <circle class="c" cx="92" cy="96" r="7"/>
+      <circle class="c" cx="115" cy="108" r="7"/>
+      <circle class="c" cx="100" cy="132" r="7"/>
+      <circle class="c" cx="74" cy="146" r="7"/>
+      <circle class="c" cx="128" cy="150" r="7"/>
+      <circle class="c" cx="104" cy="66" r="6"/>` },
+    { name: 'Snowman', emoji: '☃️', svg: `
+      <path class="line" d="M76 96 L44 74 M54 81 L46 88 M124 96 L156 74 M146 81 L154 88"/>
+      <circle class="c" cx="100" cy="155" r="40"/>
+      <circle class="c" cx="100" cy="100" r="28"/>
+      <circle class="c" cx="100" cy="57" r="21"/>
+      <rect class="c" x="78" y="74" width="44" height="10" rx="5"/>
+      <rect class="c" x="106" y="80" width="11" height="26" rx="3"/>
+      <rect class="c" x="84" y="6" width="32" height="28"/>
+      <rect class="c" x="84" y="25" width="32" height="7"/>
+      <rect class="c" x="72" y="33" width="56" height="7" rx="3"/>
+      <polygon class="c" points="100,56 122,61 100,64"/>
+      <circle class="ink" cx="92" cy="51" r="2.6"/>
+      <circle class="ink" cx="108" cy="51" r="2.6"/>
+      <path class="line" d="M91 69 Q100 74 109 69" style="stroke-width:2"/>
+      <circle class="c" cx="100" cy="96" r="5"/>
+      <circle class="c" cx="100" cy="113" r="5"/>
+      <circle class="c" cx="100" cy="140" r="5"/>
+      <circle class="c" cx="100" cy="160" r="5"/>` },
+    { name: 'Present', emoji: '🎁', svg: `
+      <rect class="c" x="40" y="92" width="120" height="96"/>
+      <rect class="c" x="32" y="72" width="136" height="24"/>
+      <rect class="c" x="92" y="72" width="16" height="116"/>
+      <rect class="c" x="40" y="132" width="52" height="14"/>
+      <rect class="c" x="108" y="132" width="52" height="14"/>
+      <ellipse class="c" cx="79" cy="56" rx="23" ry="12" transform="rotate(-20 79 56)"/>
+      <ellipse class="c" cx="121" cy="56" rx="23" ry="12" transform="rotate(20 121 56)"/>
+      <circle class="c" cx="100" cy="64" r="9"/>
+      <polygon class="c" points="124,154 150,148 154,166 128,172"/>
+      <circle class="ink" cx="129" cy="158" r="2"/>` },
+    { name: 'Gingerbread house', emoji: '🏠', svg: `
+      <rect class="c" x="124" y="40" width="18" height="40"/>
+      <rect class="c" x="45" y="96" width="110" height="94"/>
+      <polygon class="c" points="100,38 32,100 100,100"/>
+      <polygon class="c" points="100,38 168,100 100,100"/>
+      <path class="c" d="M87 190 V153 a13 13 0 0 1 26 0 V190 Z"/>
+      <rect class="c" x="55" y="114" width="24" height="24"/>
+      <rect class="c" x="121" y="114" width="24" height="24"/>
+      <path class="line" d="M67 114 V138 M55 126 H79 M133 114 V138 M121 126 H145" style="stroke-width:2"/>
+      <circle class="c" cx="76" cy="86" r="6"/>
+      <circle class="c" cx="124" cy="86" r="6"/>
+      <circle class="c" cx="100" cy="64" r="6"/>
+      <circle class="c" cx="60" cy="172" r="6"/>
+      <circle class="c" cx="140" cy="172" r="6"/>` },
+    { name: 'Stocking', emoji: '🧦', svg: `
+      <path class="c" d="M70 48 H128 V122 Q128 170 88 176 H58 Q34 176 36 152 Q40 132 70 122 Z"/>
+      <path class="c" d="M58 176 Q34 176 36 152 Q40 138 54 134 Q64 156 58 176 Z"/>
+      <path class="c" d="M128 122 Q128 152 110 166 Q100 150 108 126 Q118 124 128 122 Z"/>
+      <rect class="c" x="60" y="26" width="78" height="28" rx="8"/>
+      <polygon class="c" points="96,74 101,87 115,87 104,95 108,108 96,100 84,108 88,95 77,87 91,87"/>
+      <ellipse class="c" cx="78" cy="40" rx="13" ry="7" transform="rotate(-20 78 40)"/>
+      <ellipse class="c" cx="100" cy="40" rx="13" ry="7" transform="rotate(20 100 40)"/>
+      <circle class="c" cx="89" cy="42" r="5"/>` },
+    { name: 'Hot cocoa', emoji: '☕', svg: `
+      <path class="line" d="M78 52 q-8 -10 0 -20 q8 -10 0 -20 M100 50 q-8 -10 0 -20 q8 -10 0 -20 M122 52 q-8 -10 0 -20 q8 -10 0 -20" style="stroke-width:2.5"/>
+      <ellipse class="c" cx="100" cy="180" rx="72" ry="12"/>
+      <path class="c" d="M142 98 a30 30 0 0 1 0 60 v-13 a17 17 0 0 0 0 -34 z"/>
+      <path class="c" d="M50 84 H145 V158 Q145 174 129 174 H66 Q50 174 50 158 Z"/>
+      <ellipse class="c" cx="97.5" cy="84" rx="47.5" ry="10"/>
+      <rect class="c" x="66" y="72" width="16" height="13" rx="3"/>
+      <rect class="c" x="90" y="69" width="16" height="13" rx="3"/>
+      <rect class="c" x="113" y="73" width="16" height="13" rx="3"/>
+      <path class="c" d="M97 152 C78 139 76 118 89 118 C95 118 97 123 97 126 C97 123 99 118 105 118 C118 118 116 139 97 152 Z"/>` },
+  ];
+  const COLORS = ['#d62839', '#2e8b3a', '#7cc242', '#f5c518', '#ff8c1a', '#3a7bd5', '#8b5a2b', '#f48fb1', '#9b5de5', '#e8e8e8'];
+  const colorSvg = el('color-svg');
+  const colorMsg = el('color-msg');
+  const colorMeter = el('color-meter');
+  const nextBtn = el('color-next');
+  const tabsEl = el('pic-tabs');
+  const picState = PICTURES.map(() => null);   // saved fills per picture
+  const picDone = PICTURES.map(() => false);
+  let current = 0;
+
+  PICTURES.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pic-tab'; b.textContent = p.emoji;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-label', p.name);
+    b.addEventListener('click', () => showPicture(i));
+    tabsEl.appendChild(b);
+  });
+
+  function shapes() { return [...colorSvg.querySelectorAll('.c')]; }
+
+  function saveCurrent() {
+    picState[current] = shapes().map(s => s.dataset.i === undefined ? -1 : +s.dataset.i);
+  }
+
+  function updateProgress(announce) {
+    const all = shapes();
+    const done = all.filter(s => s.dataset.i !== undefined).length;
+    colorMeter.style.width = (done / all.length * 100) + '%';
+    const finished = done === all.length;
+    if (finished) {
+      const first = !picDone[current];
+      picDone[current] = true;
+      tabsEl.children[current].classList.add('done');
+      const allDone = picDone.every(Boolean);
+      colorMsg.textContent = allDone
+        ? 'You colored all 6 pictures! Merry Christmas! 🎉'
+        : `You finished the ${PICTURES[current].name.toLowerCase()}! 🎉`;
+      nextBtn.hidden = false;
+      if (announce && first) confetti(allDone ? 140 : 70);
+    } else {
+      nextBtn.hidden = true;
+      colorMsg.textContent = done === 0 ? 'Tap the picture to start' : `${done} of ${all.length} colored`;
+    }
+  }
+
+  function showPicture(i) {
+    if (colorSvg.childElementCount) saveCurrent();
+    current = i;
+    colorSvg.innerHTML = PICTURES[i].svg;
+    colorSvg.setAttribute('aria-label', `Coloring picture: ${PICTURES[i].name}`);
+    const saved = picState[i];
+    shapes().forEach((s, k) => {
+      if (saved && saved[k] >= 0) { s.dataset.i = saved[k]; s.style.fill = COLORS[saved[k]]; }
+    });
+    [...tabsEl.children].forEach((t, k) => t.setAttribute('aria-selected', k === i ? 'true' : 'false'));
+    updateProgress(false);
+  }
+
+  colorSvg.addEventListener('click', e => {
+    const s = e.target.closest('.c');
+    if (!s) return;
+    const n = s.dataset.i === undefined ? 0 : (+s.dataset.i + 1) % COLORS.length;
+    s.dataset.i = n;
+    s.style.fill = COLORS[n];
+    if (navigator.vibrate) navigator.vibrate(8);
+    updateProgress(true);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    const next = picDone.findIndex((d, k) => !d && k !== current);
+    showPicture(next === -1 ? (current + 1) % PICTURES.length : next);
+  });
+
+  el('color-reset').addEventListener('click', () => {
+    shapes().forEach(s => { delete s.dataset.i; s.style.fill = ''; });
+    picState[current] = null;
+    updateProgress(false);
+  });
+
+  showPicture(0);
 
   /* ---------- Grinch mood ---------- */
   const moods = [
