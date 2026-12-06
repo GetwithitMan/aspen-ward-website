@@ -1,5 +1,23 @@
 # Changelog
 
+## December 6, 2026 (part 3)
+
+### Program Cover: upload a picture for one week
+
+The Introduction section of the admin has a new **Upload a picture for this week** button, above the
+cover pictures.
+
+- Pick any photo or picture. The browser shrinks it to print size (1100 px) and turns it black and white.
+- It appears as a **This week's upload** tile and is selected for you. Click **Save Changes** to use it.
+- There is one upload at a time; a new one replaces the old one. **Remove the upload** deletes it and
+  falls back to the Church logo if it was the chosen cover.
+- To stop using it the next week, pick any other cover and save. The upload stays until replaced or removed.
+- The picture is stored in the database at `siteSettings/coverUpload` as a JPEG data URL, kept out of
+  `sundayProgram` so the home page does not download it. The home page now reads only
+  `siteSettings/showClassroomsNav`.
+- The print page shows it when the cover choice is `upload`, and falls back to the Church logo if the
+  upload is missing. Both pages accept only JPEG data URLs from that path.
+
 ## December 6, 2026 (part 2)
 
 ### Program Cover: seasonal pictures

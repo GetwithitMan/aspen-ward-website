@@ -1052,10 +1052,28 @@ const COVER_IMAGES = {
   lightoftheworld: { src: '/public/assets/covers/lightoftheworld.jpg', alt: 'The Light of the World', type: 'art' }
 };
 
-function setCoverImage(key) {
+// A one-time picture uploaded in the admin for a single week. Only our own JPEG
+// data URLs are accepted, since the database takes writes from anywhere.
+const COVER_UPLOAD_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+
+async function readCoverUpload() {
+  try {
+    const stored = await readPath('siteSettings/coverUpload');
+    return stored && typeof stored.image === 'string' && COVER_UPLOAD_OK.test(stored.image)
+      ? { src: stored.image, alt: 'Program cover picture', type: 'art' }
+      : null;
+  } catch (error) {
+    console.warn('Could not load the uploaded cover:', error);
+    return null;
+  }
+}
+
+async function setCoverImage(key) {
   const img = document.getElementById('cover-logo');
   if (!img) return;
-  const choice = COVER_IMAGES[key] || COVER_IMAGES.logo;
+  // Falls back to the Church logo if the upload is missing or unreadable.
+  const uploaded = key === 'upload' ? await readCoverUpload() : null;
+  const choice = uploaded || COVER_IMAGES[key] || COVER_IMAGES.logo;
   img.src = choice.src;
   img.alt = choice.alt;
   // Size the image by its kind: the boxed logo, a portrait line emblem, or a
@@ -1077,7 +1095,7 @@ async function loadProgram() {
     }
 
     // Set the cover image (a seasonal emblem, or the default Church logo).
-    setCoverImage(data && data.coverImage);
+    await setCoverImage(data && data.coverImage);
 
     if (!data || !data.sections) {
       document.getElementById('program-loading').style.display = 'none';

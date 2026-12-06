@@ -65,6 +65,8 @@ Firebase Realtime Database
 ├── missionaries     # Missionary/military member info
 ├── classrooms       # Room assignments by schedule type
 └── siteSettings     # Site-wide config (nav visibility, etc.)
+                     # also coverUpload: the one-time uploaded program cover
+                     # (a large data URL - public pages must read single children, never the whole node)
 ```
 
 **Firebase Project:** `aspen-ward-missionary-dinner`

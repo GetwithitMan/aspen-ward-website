@@ -1280,6 +1280,25 @@ main {
   margin-bottom: 0.5rem;
 }
 
+.cover-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cover-upload .btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.cover-upload .form-hint { margin: 0; }
+
+/* These set their own display, which would otherwise beat the hidden attribute. */
+.cover-upload .btn[hidden],
+.cover-thumb[hidden] { display: none; }
+
 .cover-thumb-group {
   width: 100%;
   font-size: 0.72rem;
@@ -1405,9 +1424,16 @@ main {
           <div class="form-group">
             <label class="form-label">Program cover image</label>
             <p class="form-hint" style="margin: 0 0 0.6rem;">The image printed on the front of the program. Change it for a holiday or season — it prints in black and white.</p>
+            <div class="cover-upload">
+              <input type="file" id="cover-upload-input" accept="image/*" hidden>
+              <button type="button" class="btn ghost" id="cover-upload-btn">Upload a picture for this week</button>
+              <button type="button" class="btn ghost" id="cover-upload-remove" hidden>Remove the upload</button>
+              <span class="form-hint" id="cover-upload-note">Any photo or picture. It is turned black and white for you.</span>
+            </div>
             <div id="cover-thumb-grid" class="cover-thumb-grid"></div>
             <select id="cover-image-select" class="form-input" style="display:none;">
               <option value="logo">Church logo (default)</option>
+              <option value="upload">This week’s upload</option>
               <optgroup label="Christmas">
                 <option value="nativity">The Birth of Jesus (Bloch)</option>
                 <option value="firstchristmas">The First Christmas</option>
@@ -2724,6 +2750,8 @@ async function loadProgram() {
     if (showClassroomsToggle) {
       showClassroomsToggle.checked = siteSettings.showClassroomsNav || false;
     }
+    coverUploadChanged = false;
+    showCoverUpload(siteSettings.coverUpload);
 
     autosizeAll();
     markFormClean();
@@ -3009,7 +3037,9 @@ function collectSection(key) {
       // both are written without touching the rest of sundayProgram.
       return {
         'sundayProgram/introduction': normalizeMultiline(document.getElementById('intro-message')?.value),
-        'sundayProgram/coverImage': document.getElementById('cover-image-select')?.value || 'logo'
+        'sundayProgram/coverImage': chosenCoverKey(),
+        // The uploaded picture is large, so it is only sent when it changed.
+        ...(coverUploadChanged ? { [COVER_UPLOAD_PATH]: coverUpload } : {})
       };
     case 'flag':
       return !!document.getElementById(spec.field)?.checked;
@@ -3293,6 +3323,11 @@ async function refreshSection(key, { force = false } = {}) {
   if (!SECTION_SPEC[key]) return false;
   if (!force && dirtySections.has(key)) return false;
   try {
+    if (key === 'introduction' && !coverUploadChanged) {
+      // Fetched first so the "upload" tile exists before the choice is applied.
+      const uploadSnapshot = await get(ref(db, COVER_UPLOAD_PATH));
+      showCoverUpload(uploadSnapshot.val());
+    }
     const snapshot = await get(ref(db, SECTION_SPEC[key].path));
     applySection(key, snapshot.val());
     markSectionClean(key);
@@ -3319,6 +3354,7 @@ async function saveSection(key) {
     const updates = spec.multi ? { ...collected } : { [spec.path]: collected };
     updates['sundayProgram/lastUpdated'] = new Date().toISOString();
     await update(ref(db), updates);
+    if (key === 'introduction') coverUploadChanged = false;
     markSectionClean(key);
     // Read back so what you see is what is actually stored.
     await refreshSection(key, { force: true });
@@ -3406,6 +3442,7 @@ saveBtn.addEventListener('click', saveDirtySections);
 // options, so there is only one list to maintain.
 function coverThumbSrc(value) {
   if (value === 'logo') return '/public/assets/ward-logo.jpeg';
+  if (value === 'upload') return coverUpload?.image || '';
   const emblems = ['temple', 'scriptures', 'chapel', 'christmas'];
   return emblems.includes(value)
     ? `/public/assets/covers/${value}.svg`
@@ -3413,6 +3450,115 @@ function coverThumbSrc(value) {
 }
 
 let syncCoverThumbs = () => {};
+
+// === One-time uploaded cover ===
+// A picture uploaded for a single week. It is shrunk and turned black and white
+// in the browser, then stored as a data URL beside the site settings - not
+// under sundayProgram, which the home page downloads on every visit.
+const COVER_UPLOAD_PATH = 'siteSettings/coverUpload';
+const COVER_UPLOAD_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+let coverUpload = null;          // { image, name, uploadedAt } or null
+let coverUploadChanged = false;  // differs from what the database holds
+
+function chosenCoverKey() {
+  const value = document.getElementById('cover-image-select')?.value || 'logo';
+  return value === 'upload' && !coverUpload ? 'logo' : value;
+}
+
+// Show (or clear) the upload tile. Anything that is not one of our own JPEG
+// data URLs is ignored, since the database accepts writes from anywhere.
+function showCoverUpload(stored) {
+  const ok = stored && typeof stored.image === 'string' && COVER_UPLOAD_OK.test(stored.image);
+  coverUpload = ok
+    ? { image: stored.image, name: String(stored.name || '').slice(0, 120), uploadedAt: stored.uploadedAt || '' }
+    : null;
+  const tile = document.querySelector('.cover-thumb[data-cover="upload"]');
+  if (tile) {
+    tile.hidden = !coverUpload;
+    const img = tile.querySelector('img');
+    if (img && coverUpload) img.src = coverUpload.image;
+    else if (img) img.removeAttribute('src');
+  }
+  const remove = document.getElementById('cover-upload-remove');
+  if (remove) remove.hidden = !coverUpload;
+  const select = document.getElementById('cover-image-select');
+  if (select && select.value === 'upload' && !coverUpload) select.value = 'logo';
+  syncCoverThumbs();
+}
+
+// Shrink to print size and convert to grayscale. Returns a JPEG data URL.
+async function fileToCoverImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const MAX = 1100;
+    const scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.max(1, Math.round(img.naturalWidth * scale));
+    const h = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';          // see-through areas print white, not black
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const pixels = ctx.getImageData(0, 0, w, h);
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      d[i] = d[i + 1] = d[i + 2] = gray;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    // Keep the stored picture comfortably small; busy photos get one more squeeze.
+    let out = canvas.toDataURL('image/jpeg', 0.82);
+    if (out.length > 600000) out = canvas.toDataURL('image/jpeg', 0.6);
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function initCoverUpload() {
+  const input = document.getElementById('cover-upload-input');
+  const button = document.getElementById('cover-upload-btn');
+  const remove = document.getElementById('cover-upload-remove');
+  const select = document.getElementById('cover-image-select');
+  if (!input || !button || !select) return;
+
+  button.addEventListener('click', () => input.click());
+
+  input.addEventListener('change', async (event) => {
+    // Handled here; the section is only marked unsaved once the picture is read.
+    event.stopPropagation();
+    const file = input.files && input.files[0];
+    input.value = '';               // so the same file can be picked again
+    if (!file) return;
+    button.disabled = true;
+    try {
+      const image = await fileToCoverImage(file);
+      coverUploadChanged = true;
+      showCoverUpload({ image, name: file.name, uploadedAt: new Date().toISOString() });
+      select.value = 'upload';
+      syncCoverThumbs();
+      markSectionDirty('introduction');
+      showStatus('Picture added and selected. Click Save Changes to use it on the program.', 'info');
+    } catch (error) {
+      console.error('Cover upload error:', error);
+      showStatus('That picture could not be read. Try a JPG or PNG file.', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  remove?.addEventListener('click', () => {
+    coverUploadChanged = true;
+    showCoverUpload(null);          // also falls back to the Church logo if it was chosen
+    markSectionDirty('introduction');
+    showStatus('Upload removed. Click Save Changes to finish.', 'info');
+  });
+}
 
 function initCoverPicker() {
   const select = document.getElementById('cover-image-select');
@@ -3425,8 +3571,10 @@ function initCoverPicker() {
     tile.type = 'button';
     tile.className = 'cover-thumb';
     tile.dataset.cover = value;
+    if (value === 'upload') tile.hidden = !coverUpload;
     const img = document.createElement('img');
-    img.src = coverThumbSrc(value);
+    const thumbSrc = coverThumbSrc(value);
+    if (thumbSrc) img.src = thumbSrc;
     img.alt = '';
     img.loading = 'lazy';
     const span = document.createElement('span');
@@ -3471,6 +3619,7 @@ initAddButtons();
 initSectionSaveButtons();
 initTempleControls();
 initCoverPicker();
+initCoverUpload();
 initUnsavedChangesGuard();
 
 // Check if already logged in

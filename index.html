@@ -1340,7 +1340,9 @@ async function loadTemple() {
 
 async function loadSiteSettings() {
   try {
-    const settings = (await readPath('siteSettings')) || {};
+    // Read just the flag: siteSettings also holds the uploaded program cover,
+    // which is far too large to download on every visit to the home page.
+    const settings = { showClassroomsNav: await readPath('siteSettings/showClassroomsNav') };
 
     // Show/hide Classrooms nav link based on setting
     const classroomsNavLink = document.getElementById('classrooms-nav-link');
