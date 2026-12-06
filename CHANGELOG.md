@@ -1,5 +1,31 @@
 # Changelog
 
+## December 6, 2026
+
+### Program Cover: better pictures
+
+The cover picker had several weak scans (etchings with grey mats, a tilted film slide, crop marks).
+Those are replaced or cleaned up, and the library grows from 33 to 51 options.
+
+- **Replaced:** The Nativity etching is now Carl Bloch's painting *The Birth of Jesus*. Doubting Thomas is
+  now Harry Anderson's *Behold My Hands and Feet* ("Jesus Shows His Wounds"). The Tissot baptism is now
+  Harry Anderson's *John Baptizing Jesus*. The Boy Jesus in the Temple is a brighter scan. Jesus Walks on
+  the Sea is a larger scan with the grey border trimmed. The keys are unchanged, so a saved choice still works.
+- **Cleaned up:** borders, crop marks and the slide frame are trimmed from The First Vision, The First Vision
+  (Sacred Grove), Peter Whitmer Farm (also straightened), The Book of Mormon Plates and The Prophet in Jail.
+- **New — Life of Christ:** The Annunciation, The Angel Appears to the Shepherds, Calling of the Fishermen,
+  Jesus Raising Jairus's Daughter, Healing at Bethesda (Bloch), Triumphal Entry, The Last Supper, Jesus
+  Praying in Gethsemane, The Ascension, Jesus at the Door, The Second Coming.
+- **New — Book of Mormon:** Jesus Christ Visits the Americas, Enos Praying, Captain Moroni and the Title of
+  Liberty, Moroni Burying the Plates.
+- **New — Church history:** Moroni Appears to Joseph Smith, Restoration of the Aaronic Priesthood, Mary
+  Fielding Smith Crossing the Plains.
+
+The new pictures come from the Church's Gospel Art Book on churchofjesuschrist.org. Only Church-owned
+pieces (credited "© IRI" or "courtesy Church History Museum") and public-domain paintings were used;
+pieces owned by the artist or marked "do not copy" were left out. Each is stored locally in grayscale at
+1200 px on the long side, and the darker paintings are lightened so they photocopy cleanly.
+
 ## October 30, 2026
 
 ### Teaching Calendar: smoke-test fixes
