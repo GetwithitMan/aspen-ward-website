@@ -1,5 +1,30 @@
 # Changelog
 
+## December 6, 2026 (part 2)
+
+### Program Cover: seasonal pictures
+
+The cover picker is now grouped by season first, and gains 27 pictures (51 to 78 options).
+
+- **Christmas (11):** The Birth of Jesus (Bloch), The First Christmas, Mary and Baby Jesus, Shepherds Kneel
+  before Jesus, The Angel Appears to the Shepherds, Riding into Bethlehem, Mary Mother of Jesus, Wise Men
+  Traveling, The Annunciation, Isaiah Writes of Christ's Birth, and the Star of Bethlehem emblem.
+- **Easter (8):** The Resurrection (Bloch), The Resurrected Christ, Mary Encounters Christ at the Tomb, Angels
+  Rolling the Stone Away, The Garden Tomb, The Resurrected Savior, Jesus Shows His Wounds, Triumphal Entry.
+- **Pioneer Day (3):** Handcart Pioneers, Rescue at the Sweetwater, Mary Fielding Smith Crossing the Plains.
+- **Sundays & ward occasions (10):** Blessing and Passing the Sacrament, Girl and Boy Being Baptized,
+  Missionaries (Elders, Sisters), Christ with Children (Primary), Mother and Daughter (Mother's Day),
+  Father and Son (Father's Day), Family Togetherness.
+- **Also new:** The Christus, Feed My Sheep, The Lord Appears in the Kirtland Temple.
+- **Faster picker:** the admin grid now loads small copies from `public/assets/covers/thumbs/` (about
+  11 KB each) instead of the full-size files. The print page still uses the full-size pictures.
+  When adding a cover, add a thumbnail of the same name too.
+
+The new pictures come from the Church's media library (Gospel Media). Only items the library marks as
+free to download (rights code `CODE_0`) were used; "Do Not Copy", "Church Use Only" and unmarked items
+were left out. Still missing: a Thanksgiving picture and a General Conference picture (nothing suitable
+was free to use).
+
 ## December 6, 2026
 
 ### Program Cover: better pictures

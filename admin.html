@@ -1408,6 +1408,46 @@ main {
             <div id="cover-thumb-grid" class="cover-thumb-grid"></div>
             <select id="cover-image-select" class="form-input" style="display:none;">
               <option value="logo">Church logo (default)</option>
+              <optgroup label="Christmas">
+                <option value="nativity">The Birth of Jesus (Bloch)</option>
+                <option value="firstchristmas">The First Christmas</option>
+                <option value="marybaby">Mary and Baby Jesus</option>
+                <option value="shepherdskneel">Shepherds Kneel before Jesus</option>
+                <option value="shepherds">The Angel Appears to the Shepherds</option>
+                <option value="bethlehem">Riding into Bethlehem</option>
+                <option value="marymother">Mary, Mother of Jesus</option>
+                <option value="wisemen">Wise Men Traveling</option>
+                <option value="annunciation">The Annunciation</option>
+                <option value="isaiah">Isaiah Writes of Christ’s Birth</option>
+                <option value="christmas">Star of Bethlehem (line art)</option>
+              </optgroup>
+              <optgroup label="Easter">
+                <option value="resurrection">The Resurrection (Bloch)</option>
+                <option value="resurrectedchrist">The Resurrected Christ</option>
+                <option value="marytomb">Mary Encounters Christ at the Tomb</option>
+                <option value="stonerolled">Angels Rolling the Stone Away</option>
+                <option value="gardentomb">The Garden Tomb</option>
+                <option value="resurrectedsavior">The Resurrected Savior</option>
+                <option value="thomas">Jesus Shows His Wounds</option>
+                <option value="triumphalentry">Triumphal Entry (Palm Sunday)</option>
+              </optgroup>
+              <optgroup label="Pioneer Day">
+                <option value="handcart">Handcart Pioneers</option>
+                <option value="sweetwater">Rescue at the Sweetwater</option>
+                <option value="maryfielding">Mary Fielding Smith Crossing the Plains</option>
+              </optgroup>
+              <optgroup label="Sundays &amp; ward occasions">
+                <option value="blessingsacrament">Blessing the Sacrament</option>
+                <option value="passingsacrament">Passing the Sacrament</option>
+                <option value="girlbaptism">Girl Being Baptized</option>
+                <option value="boybaptism">Boy Being Baptized</option>
+                <option value="elders">Missionaries: Elders</option>
+                <option value="sisters">Missionaries: Sisters</option>
+                <option value="childrenworld">Christ with Children (Primary)</option>
+                <option value="motherdaughter">Mother and Daughter (Mother’s Day)</option>
+                <option value="fatherson">Father and Son (Father’s Day)</option>
+                <option value="family">Family Togetherness</option>
+              </optgroup>
               <optgroup label="Fine art — Carl Bloch">
                 <option value="consolator">The Consolator</option>
                 <option value="sermon">Sermon on the Mount</option>
@@ -1417,10 +1457,8 @@ main {
                 <option value="bethesda">Healing at Bethesda</option>
                 <option value="transfiguration">The Transfiguration</option>
                 <option value="gethsemane">Gethsemane</option>
-                <option value="resurrection">The Resurrection (Easter)</option>
-                <option value="nativity">The Birth of Jesus (Christmas)</option>
               </optgroup>
-              <optgroup label="Fine art — Hofmann & Tissot">
+              <optgroup label="Fine art — Hofmann &amp; Tissot">
                 <option value="headofchrist">Head of Christ (Hofmann)</option>
                 <option value="richyoungruler">Christ and the Rich Young Ruler (Hofmann)</option>
                 <option value="hofmann-gethsemane">Gethsemane (Hofmann)</option>
@@ -1428,18 +1466,16 @@ main {
                 <option value="walkonwater">Jesus Walks on the Sea (Tissot)</option>
               </optgroup>
               <optgroup label="Life of Christ — Church art">
-                <option value="annunciation">The Annunciation (Christmas)</option>
-                <option value="shepherds">The Angel Appears to the Shepherds (Christmas)</option>
                 <option value="baptism">John the Baptist Baptizing Jesus</option>
                 <option value="fishermen">Calling of the Fishermen</option>
                 <option value="jairus">Jesus Raising Jairus’s Daughter</option>
-                <option value="triumphalentry">Triumphal Entry (Palm Sunday)</option>
                 <option value="lastsupper">The Last Supper</option>
                 <option value="anderson-gethsemane">Jesus Praying in Gethsemane</option>
-                <option value="thomas">Jesus Shows His Wounds (Easter)</option>
+                <option value="feedmysheep">Feed My Sheep</option>
                 <option value="ascension">The Ascension</option>
                 <option value="atthedoor">Jesus at the Door</option>
                 <option value="secondcoming">The Second Coming</option>
+                <option value="christus">The Christus</option>
               </optgroup>
               <optgroup label="Book of Mormon">
                 <option value="americas">Jesus Christ Visits the Americas</option>
@@ -1454,10 +1490,10 @@ main {
                 <option value="firstvision-linoleum">The First Vision — linoleum (Warren Luch)</option>
                 <option value="moroniappears">Moroni Appears to Joseph Smith</option>
                 <option value="aaronic">Restoration of the Aaronic Priesthood</option>
+                <option value="kirtland">The Lord Appears in the Kirtland Temple</option>
                 <option value="carthagejail">Carthage Jail</option>
                 <option value="libertyjail">The Prophet in Jail</option>
                 <option value="nauvoo">Joseph Smith &amp; the Nauvoo Temple</option>
-                <option value="maryfielding">Mary Fielding Smith Crossing the Plains</option>
                 <option value="whitmerfarm">Peter Whitmer Farm</option>
                 <option value="saltlaketemple">Salt Lake Temple</option>
                 <option value="goldplates">The Book of Mormon Plates</option>
@@ -1468,7 +1504,6 @@ main {
                 <option value="temple">Temple</option>
                 <option value="scriptures">Scriptures</option>
                 <option value="chapel">Chapel</option>
-                <option value="christmas">Star of Bethlehem (Christmas)</option>
               </optgroup>
             </select>
           </div>
@@ -3374,7 +3409,7 @@ function coverThumbSrc(value) {
   const emblems = ['temple', 'scriptures', 'chapel', 'christmas'];
   return emblems.includes(value)
     ? `/public/assets/covers/${value}.svg`
-    : `/public/assets/covers/${value}.jpg`;
+    : `/public/assets/covers/thumbs/${value}.jpg`; // small copies; the print page uses the full-size files
 }
 
 let syncCoverThumbs = () => {};
