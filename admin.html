@@ -1799,12 +1799,17 @@ main {
             <a href="/classrooms-admin" class="btn ghost" style="display: inline-flex;">Open Classroom Admin</a>
           </div>
 
-          <!-- Bitfocus Companion runs on the chapel's camera PC (private LAN, plain
-               HTTP), so it opens in a new tab: an HTTPS page can't embed it. -->
+          <!-- /camera talks to the chapel camera directly (works without the camera
+               PC). The Stream Deck link below is Bitfocus Companion on the chapel's
+               camera PC (private LAN, plain HTTP), so it opens in a new tab: an
+               HTTPS page can't embed it, and it only works while that PC runs it. -->
           <div class="form-group" style="margin-top: 1rem; padding: 0.75rem; background: var(--surface-muted); border-radius: var(--radius-sm);">
             <span style="font-weight: 600; color: var(--ink);">Camera Controls</span>
-            <p class="form-hint" style="margin: 0.25rem 0 0.75rem;">Opens the camera buttons in a new tab. Only works when connected to the church Wi-Fi.</p>
-            <a href="http://192.168.109.110:8000/emulator/ImWvqyfbX2XvCia-EFi-1" target="_blank" rel="noopener" class="btn ghost" style="display: inline-flex;">Open Camera Controls</a>
+            <p class="form-hint" style="margin: 0.25rem 0 0.75rem;">Move and zoom the chapel camera and save presets. Only works when connected to the church Wi-Fi.</p>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <a href="/camera" class="btn ghost" style="display: inline-flex;">Open Camera Controls</a>
+              <a href="http://192.168.109.110:8000/emulator/ImWvqyfbX2XvCia-EFi-1" target="_blank" rel="noopener" class="btn ghost" style="display: inline-flex;">Stream Deck buttons (chapel PC)</a>
+            </div>
           </div>
 
           <div class="section-actions">

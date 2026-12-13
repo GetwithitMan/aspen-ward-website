@@ -1,5 +1,28 @@
 # Changelog
 
+## December 13, 2026
+
+### Camera Controls page: /camera
+
+New admin-only page `camera.html` (opened from Admin → Site Settings → **Open Camera Controls**)
+that drives the chapel PTZ camera straight from a phone on the church Wi-Fi. It does not need the
+chapel camera PC or Bitfocus Companion to be running.
+
+- **Move:** hold-to-move arrows (up, down, left, right) and zoom in/out; the camera stops on release,
+  and the stop command is sent twice in case one is lost on Wi-Fi. Arrow keys and +/- work on a
+  computer. Speed: Slow / Medium / Fast (remembered per device, Slow by default).
+- **Presets:** tap a preset to go there. **Edit presets** lets you save the current shot as a new
+  named preset, replace a preset with the current shot, rename or delete. Presets are stored in camera
+  slots **60-79 only**, so they can never overwrite the chapel PC's Stream Deck presets. Names live at
+  `siteSettings/cameraPresets` (keys `p60`…`p79`).
+- **How it connects:** the browser calls the camera's HTTPS control address
+  (`https://192.168.111.245/cgi-bin/ptzctrl.cgi`), which allows cross-site calls and needs no login
+  for movement. The camera's certificate is self-signed, so each phone must open the camera address
+  once and accept the warning; the page shows a **Trust the camera** button and steps when it can't
+  connect.
+
+The old Companion emulator link stays in Site Settings as **Stream Deck buttons (chapel PC)**.
+
 ## December 6, 2026 (part 5)
 
 ### Party page: tap-to-color pictures
