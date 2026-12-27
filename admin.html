@@ -1344,6 +1344,7 @@ main {
 }
 
 .cover-thumb.selected span { color: var(--ink); font-weight: 600; }
+.section-card.no-access { display: none !important; }
 </style>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/public/assets/fonts/plus-jakarta-sans-var.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/public/assets/fonts/playfair-display-var.woff2">
@@ -1368,17 +1369,6 @@ main {
 
 <main>
   <div class="container">
-    <!-- Login Screen -->
-    <div id="login-screen">
-      <div class="login-card">
-        <h1 class="login-title">Admin Login</h1>
-        <p class="login-subtitle">Enter the password to edit the Sunday program</p>
-        <input type="password" id="password-input" class="login-input" placeholder="Password" autocomplete="off">
-        <p id="login-error" class="login-error" hidden></p>
-        <button id="login-btn" class="btn full">Sign In</button>
-      </div>
-    </div>
-
     <!-- Admin Panel -->
     <div id="admin-panel" hidden>
       <div class="admin-header">
@@ -1386,8 +1376,8 @@ main {
         <div class="admin-actions">
           <button id="save-btn" class="btn success">Save Changes</button>
           <a href="/print" target="_blank" class="btn">Print Program</a>
-          <a href="/" class="btn ghost">View Site</a>
-          <button id="logout-btn" class="btn ghost">Logout</button>
+          <a href="/leaders" class="btn ghost">My sections</a>
+          <button id="logout-btn" class="btn ghost">Sign out</button>
         </div>
       </div>
 
@@ -1828,7 +1818,7 @@ main {
 
           <div class="form-group" style="padding: 0.75rem; background: var(--surface-muted); border-radius: var(--radius-sm);">
             <span style="font-weight: 600; color: var(--ink);">Teaching Calendar Admin</span>
-            <p class="form-hint" style="margin: 0.25rem 0 0.75rem;">Add teachers, subs and Primary presidency members, reset passwords, and assign or clear any Sunday. Presidency members sign in there with their own login.</p>
+            <p class="form-hint" style="margin: 0.25rem 0 0.75rem;">Add teachers, subs and Primary presidency members, reset passwords, and assign or clear any Sunday. Give the presidency access under People &amp; access.</p>
             <a href="/teaching-admin" class="btn ghost" style="display: inline-flex;">Open Teaching Admin</a>
           </div>
 
@@ -1854,17 +1844,11 @@ main {
 import { ref, get, update } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-database.js";
 import { db } from "/js/firebase.js";
 
-// Initialize Firebase
-
-// Simple password
-const ADMIN_PASSWORD = '1Givethanks';
+import { requireAccess, leave } from "/js/leaders.js";
+import { canEdit } from "/js/sections.js";
 
 // DOM Elements
-const loginScreen = document.getElementById('login-screen');
 const adminPanel = document.getElementById('admin-panel');
-const passwordInput = document.getElementById('password-input');
-const loginBtn = document.getElementById('login-btn');
-const loginError = document.getElementById('login-error');
 const logoutBtn = document.getElementById('logout-btn');
 const saveBtn = document.getElementById('save-btn');
 const statusMessage = document.getElementById('status-message');
@@ -1913,24 +1897,13 @@ function initTheme() {
   });
 }
 
-// === Authentication ===
-function checkAuth() {
-  return sessionStorage.getItem('admin-auth') === 'true';
-}
-
-function login() {
-  const password = passwordInput.value;
-  if (password === ADMIN_PASSWORD) {
-    sessionStorage.setItem('admin-auth', 'true');
-    loginScreen.hidden = true;
-    adminPanel.hidden = false;
-    loadProgram();
-  } else {
-    loginError.textContent = 'Incorrect password';
-    loginError.hidden = false;
-    passwordInput.value = '';
-    passwordInput.focus();
-  }
+// === Access ===
+// Who may see which card. The database rules enforce the same thing on save.
+let access = null;
+const CARD_SECTION = { announcements: 'announcements', events: 'events', missionaries: 'missionaries', temple: 'temple', primary: 'primary' };
+const mayOpen = (card) => (card === 'site-settings' ? access?.admin === true : canEdit(access, CARD_SECTION[card] || 'program'));
+function paintAccess() {
+  document.querySelectorAll('.section-card[data-section]').forEach((card) => card.classList.toggle('no-access', !mayOpen(card.dataset.section)));
 }
 
 function logout() {
@@ -1941,10 +1914,7 @@ function logout() {
     return;
   }
   markFormClean();
-  sessionStorage.removeItem('admin-auth');
-  adminPanel.hidden = true;
-  loginScreen.hidden = false;
-  passwordInput.value = '';
+  void leave(); // requireAccess then sends you to the sign-in page
 }
 
 // === Multi-line Details Fields ===
@@ -3357,7 +3327,9 @@ async function saveSection(key) {
     // untouched. A `multi` section returns a set of deep-path updates itself.
     const collected = collectSection(key);
     const updates = spec.multi ? { ...collected } : { [spec.path]: collected };
-    updates['sundayProgram/lastUpdated'] = new Date().toISOString();
+    // The app announces "the program is up" from this time, so only a change to
+    // the program itself (not events, temple and so on) moves it.
+    if (spec.path.startsWith('sundayProgram') && canEdit(access, 'program')) updates['sundayProgram/lastUpdated'] = new Date().toISOString();
     await update(ref(db), updates);
     if (key === 'introduction') coverUploadChanged = false;
     markSectionClean(key);
@@ -3434,10 +3406,6 @@ function escapeHtml(str) {
 }
 
 // === Event Listeners ===
-loginBtn.addEventListener('click', login);
-passwordInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') login();
-});
 logoutBtn.addEventListener('click', logout);
 saveBtn.addEventListener('click', saveDirtySections);
 
@@ -3627,12 +3595,15 @@ initCoverPicker();
 initCoverUpload();
 initUnsavedChangesGuard();
 
-// Check if already logged in
-if (checkAuth()) {
-  loginScreen.hidden = true;
+requireAccess(['program', 'announcements', 'events', 'missionaries', 'temple'], (mine) => {
+  access = mine;
+  paintAccess();
   adminPanel.hidden = false;
   loadProgram();
-}
+  // /admin#events opens straight to that card.
+  const card = cardFor(location.hash.slice(1));
+  if (card && !card.classList.contains('no-access')) { card.querySelector('.section-header')?.click(); card.scrollIntoView(); }
+}, (mine) => { access = mine; paintAccess(); });
 </script>
 </body>
 </html>

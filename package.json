@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "npm run watch & npx serve -p 3000",
     "build": "tailwindcss -i ./src/input.css -o ./dist/output.css --minify",
+    "rules": "node scripts/build-rules.mjs",
     "watch": "tailwindcss -i ./src/input.css -o ./dist/output.css --watch"
   },
   "keywords": [

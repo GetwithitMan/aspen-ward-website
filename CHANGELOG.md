@@ -1,5 +1,21 @@
 # Changelog
 
+## December 27, 2026
+
+### Leader access: /leaders
+
+- **People & access:** add a leader by name and email, then tick **Edit** and **Notify** for each section. They are
+  emailed a link to choose a password. Unticking a box or removing someone takes effect right away.
+- **My sections:** leaders see only what they were given. Young Men, Young Women, Relief Society and Priesthood
+  can now edit their app pages (news, activities, Sunday lessons, leaders, welcome message, room).
+- `/admin`, `/classrooms-admin`, `/teaching-admin` and `/camera` use the same sign-in. The shared admin password is
+  gone, and Primary presidency members need to be added under People & access.
+- **Database rules now enforce access.** Before, anyone could change anything. Teacher Sunday sign-ups stay open.
+- **Notify** lets a leader send a message right away, have a new post or activity alert followers, and set activity
+  reminders. Without it, posts are silent. Nothing is sent from 9 PM to 7 AM. Needs the matching app release
+  (`aw-2026-12-27-1`, `api/notify.js`).
+- Saving events, temple or missionaries no longer counts as a program update.
+
 ## December 13, 2026
 
 ### Camera Controls page: /camera

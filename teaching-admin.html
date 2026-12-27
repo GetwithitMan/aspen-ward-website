@@ -65,17 +65,7 @@ details[open] > .month-head::before { transform: rotate(90deg); }
 <body>
 <div class="wrap">
   <h1>Teaching calendar admin</h1>
-  <p class="hint"><a href="/teaching">View the calendar</a> · <a href="/admin">Ward admin</a> <span id="who"></span></p>
-
-  <div id="gate" hidden>
-    <div class="notice">Sign in with your Primary presidency login, or sign in on the <a href="/admin">ward admin page</a> first.</div>
-    <div class="panel"><form class="form" id="gate-form">
-      <input type="text" id="g-u" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-      <input type="password" id="g-p" placeholder="Password" autocomplete="current-password" required>
-      <button class="primary" type="submit">Sign in</button>
-    </form></div>
-    <p class="err" id="g-err" role="alert"></p>
-  </div>
+  <p class="hint"><a href="/teaching">View the calendar</a> · <a href="/leaders">My sections</a> <span id="who"></span></p>
 
   <div id="app" hidden>
     <div id="creds"></div>
@@ -113,17 +103,17 @@ details[open] > .month-head::before { transform: rotate(90deg); }
 
 <script type="module">
 import { db } from '/js/firebase.js';
+import { requireAccess } from '/js/leaders.js';
 import { ref, onValue, set, update } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-database.js';
 import { upcomingSundays, dateKey, fmtSunday, fmtMonth, hashLogin, makeUsername, makePassword, groupLabel, MAX_TEAM, membershipsOf, swapKind, PATTERNS, patternKey } from '/js/teaching.js';
 
-const SESSION_KEY = 'teaching-login'; // shared with /teaching, so one sign-in covers both
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const sundays = upcomingSundays();
 let data = { classes: {}, people: {}, sundays: {}, notes: {} };
 let selClass = null;
-let actor = sessionStorage.getItem('admin-auth') === 'true' ? 'admin' : null;
+let actor = null; // the signed-in leader's name
 let loaded = false;
 let monthsSeeded = false;
 const openMonths = new Set();   // 'n:<month>' (notes) / 's:<month>' (sundays) currently expanded
@@ -132,28 +122,7 @@ const openDD = new Set();        // 'username|classId' of Teaches with menus tha
 
 const classList = () => Object.entries(data.classes).map(([id, c]) => ({ id, ...c })).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
-// Ward admin (from /admin) or a Primary presidency login may use this page.
-function resolveActor() {
-  if (sessionStorage.getItem('admin-auth') === 'true') { actor = 'admin'; return; }
-  actor = null;
-  try {
-    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-    const p = saved && data.people[saved.u];
-    if (p && p.hash === saved.h && p.role === 'presidency') actor = saved.u;
-  } catch { /* storage blocked or corrupt: stay signed out */ }
-}
-
-$('gate-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const u = $('g-u').value.trim().toLowerCase();
-  const p = data.people[u];
-  const h = p ? await hashLogin(u, $('g-p').value) : null;
-  if (!p || p.hash !== h) { $('g-err').textContent = 'That username or password is not right.'; return; }
-  if (p.role !== 'presidency') { $('g-err').textContent = 'That login does not have admin access.'; return; }
-  try { localStorage.setItem(SESSION_KEY, JSON.stringify({ u, h })); } catch {}
-  resolveActor();
-  render();
-});
+requireAccess(['primary'], (access) => { actor = access.name; if (loaded) render(); });
 
 // A banner pinned to the bottom of the screen, so it is seen wherever on the long page you clicked.
 function flash(html, ms = 5000, keep, bad) {
@@ -192,9 +161,8 @@ async function savePerson(username, person, password) {
 
 function render() {
   if (!loaded) return;
-  $('gate').hidden = !!actor;
   $('app').hidden = !actor;
-  $('who').textContent = actor && actor !== 'admin' ? `· signed in as ${data.people[actor]?.name || actor}` : '';
+  $('who').textContent = actor ? `· signed in as ${actor}` : '';
   if (!actor) return;
 
   // people, grouped by class; presidency members with no class go last
@@ -334,7 +302,6 @@ async function leaveClass(u, cid) {
   const p = data.people[u], tid = mem(p)[cid];
   const rest = { ...mem(p) }; delete rest[cid];
   if (!Object.keys(rest).filter(id => data.classes[id]).length && p.role !== 'presidency') {
-    if (u === actor) { alert('You cannot remove yourself.'); return; }
     if (confirm(`${data.classes[cid].name} is ${p.name}'s only class, so this also deletes their login. Continue?`)) await deletePerson(u);
     return;
   }
@@ -483,7 +450,6 @@ $('people').addEventListener('click', async e => {
     const [u, cid] = leave.split('|');
     await leaveClass(u, cid);
   } else if (remove) {
-    if (remove === actor) { alert('You cannot remove yourself.'); return; }
     const names = Object.keys(mem(people[remove])).map(id => data.classes[id]?.name).filter(Boolean);
     if (confirm(`Delete ${people[remove].name}'s login${names.length ? ` (and remove them from ${names.join(' and ')})` : ''}? Their Sundays stay on the calendar.`)) await deletePerson(remove);
   }
@@ -552,7 +518,7 @@ onValue(ref(db, 'teaching'), snap => {
   data = { classes: v.classes || {}, people: v.people || {}, sundays: v.sundays || {}, notes: v.notes || {} };
   if (!selClass || !data.classes[selClass]) selClass = classList()[0]?.id ?? null;
   loaded = true;
-  resolveActor();
+
   render();
 });
 </script>

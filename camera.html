@@ -9,7 +9,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/public/assets/fonts/plus-jakarta-sans-var.woff2">
 <link rel="stylesheet" href="/public/assets/fonts/fonts.css">
 <!--
-  Chapel camera controls. Admin-only (same sessionStorage gate as admin.html).
+  Chapel camera controls. Leaders with Chapel camera access only (js/leaders.js).
 
   How it talks to the camera: the browser calls the camera's own HTTPS control
   address (cgi-bin/ptzctrl.cgi) directly. That works from this HTTPS site
@@ -179,15 +179,13 @@ input[type="text"] {
     const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
     document.documentElement.setAttribute('data-theme', stored || (prefersLight ? 'light' : 'dark'));
   })();
-  // Admin only: sign in on the admin page first.
-  if (sessionStorage.getItem('admin-auth') !== 'true') location.replace('/admin');
 </script>
 </head>
 <body>
-<main>
+<main hidden>
   <header>
     <h1>Camera Controls</h1>
-    <a class="back" href="/admin">← Admin</a>
+    <a class="back" href="/leaders">← My sections</a>
   </header>
 
   <section class="card" aria-live="polite">
@@ -256,6 +254,8 @@ input[type="text"] {
 
 <script type="module">
 import { db } from '/js/firebase.js';
+import { requireAccess } from '/js/leaders.js';
+requireAccess(['camera'], () => { document.querySelector('main').hidden = false; });
 import { ref, onValue, set, remove } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-database.js';
 
 const CAMERA = 'https://192.168.111.245';

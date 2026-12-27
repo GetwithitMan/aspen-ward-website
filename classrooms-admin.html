@@ -563,23 +563,13 @@ main {
 
 <main>
 <div class="container">
-<!-- Login Screen -->
-<div id="login-screen">
-<div class="login-card">
-<h1 class="login-title">Classroom Admin</h1>
-<p class="login-subtitle">Enter password to manage classroom assignments</p>
-<input type="password" id="password-input" class="login-input" placeholder="Password" autocomplete="current-password">
-<p id="login-error" class="login-error" hidden></p>
-<button id="login-btn" class="btn" style="width: 100%;">Sign In</button>
-</div>
-</div>
-
 <!-- Admin Panel -->
 <div id="admin-panel" hidden>
 <div class="admin-header">
 <h1 class="admin-title">Classroom Assignments</h1>
 <div class="admin-actions">
 <button id="save-btn" class="btn">Save Changes</button>
+<a href="/leaders" class="btn secondary">My sections</a>
 <a href="/classrooms" class="btn secondary">View Public Page</a>
 </div>
 </div>
@@ -641,6 +631,7 @@ main {
 <script type="module">
 import { ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-database.js";
 import { db } from "/js/firebase.js";
+import { requireAccess } from "/js/leaders.js";
 
 // Room options for dropdown
 const roomOptions = [
@@ -683,50 +674,15 @@ let roomData = {
   quorumsClasses: []
 };
 
-let isAuthenticated = false;
-const ADMIN_PASSWORD = '1Givethanks';
 
 // DOM Elements
-const loginScreen = document.getElementById('login-screen');
 const adminPanel = document.getElementById('admin-panel');
-const passwordInput = document.getElementById('password-input');
-const loginBtn = document.getElementById('login-btn');
-const loginError = document.getElementById('login-error');
 const saveBtn = document.getElementById('save-btn');
 const statusMessage = document.getElementById('status-message');
 const sundaySchoolList = document.getElementById('sunday-school-list');
 const quorumsList = document.getElementById('quorums-list');
 
-// Login
-function handleLogin() {
-  const password = passwordInput.value.trim();
-  if (password === ADMIN_PASSWORD) {
-    isAuthenticated = true;
-    loginScreen.hidden = true;
-    adminPanel.hidden = false;
-    loadRoomData();
-    sessionStorage.setItem('admin-auth', 'true');
-    sessionStorage.setItem('classrooms-admin-auth', 'true');
-  } else {
-    loginError.textContent = 'Incorrect password. Please try again.';
-    loginError.hidden = false;
-    passwordInput.value = '';
-    passwordInput.focus();
-  }
-}
-
-loginBtn.addEventListener('click', handleLogin);
-passwordInput.addEventListener('keypress', (e) => {
-  if (e.key === 'Enter') handleLogin();
-});
-
-// Check session - accept auth from main admin page OR classrooms admin
-if (sessionStorage.getItem('admin-auth') === 'true' || sessionStorage.getItem('classrooms-admin-auth') === 'true') {
-  isAuthenticated = true;
-  loginScreen.hidden = true;
-  adminPanel.hidden = false;
-  loadRoomData();
-}
+requireAccess(['classrooms'], () => { adminPanel.hidden = false; loadRoomData(); });
 
 // Load room data from Firebase
 function loadRoomData() {

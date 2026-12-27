@@ -5,6 +5,11 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/groups-admin",
+      "destination": "/leaders",
+      "permanent": false
+    },
+    {
       "source": "/missionary",
       "destination": "/",
       "permanent": false

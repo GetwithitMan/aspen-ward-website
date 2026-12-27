@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aspen Ward Leaders</title>
+<link rel="icon" href="/public/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/public/assets/fonts/fonts.css">
+<style>
+:root { --bg:#f8faf5; --surface:#fff; --soft:#f0f5ea; --line:rgba(41,61,21,.16); --ink:#1c2f11; --muted:#5b6b51; --accent:#3d5e32; --on:#fff; --bad:#b42318; color-scheme:light; }
+[data-theme="dark"] { --bg:#141e0f; --surface:#1e2d17; --soft:#293b20; --line:rgba(200,224,180,.2); --ink:#e8f4e0; --muted:#aebfa3; --accent:#a8d094; --on:#0f1a0a; --bad:#ffb4a8; color-scheme:dark; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 Inter,system-ui,-apple-system,sans-serif; }
+.wrap { max-width:680px; margin:0 auto; padding:20px 16px 96px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+h1 { font-size:1.65rem; line-height:1.2; margin:0; text-wrap:balance; } h2 { font-size:1.15rem; margin:30px 0 10px; }
+p { margin:0 0 12px; } .muted { color:var(--muted); } .small { font-size:.88rem; }
+a { color:var(--accent); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; }
+button,.btn { font:inherit; font-weight:600; min-height:46px; padding:9px 18px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.primary { background:var(--accent); border-color:var(--accent); color:var(--on); }
+.wide { width:100%; } .bad { color:var(--bad); } .plain { border:0; background:none; padding:9px 6px; color:var(--accent); }
+button:disabled { opacity:.55; cursor:default; }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+label.f { display:block; font-weight:600; margin-bottom:14px; }
+label.f input,label.f textarea { display:block; width:100%; margin-top:5px; font:inherit; font-weight:400; min-height:48px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+label.f textarea { min-height:104px; resize:vertical; }
+.row { display:flex; align-items:center; gap:14px; width:100%; min-height:62px; padding:10px 16px; text-align:left; background:none; border:0; border-top:1px solid var(--line); border-radius:0; justify-content:flex-start; color:var(--ink); font-weight:400; }
+.row:first-child { border-top:0; } .row .grow { flex:1; min-width:0; overflow-wrap:anywhere; } .row small { display:block; color:var(--muted); }
+.list { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:12px; }
+.ico { font-size:1.35rem; width:30px; text-align:center; }
+.head { display:flex; align-items:center; justify-content:space-between; margin-top:28px; } .head h2 { margin:0; }
+table { width:100%; border-collapse:collapse; } th { font-size:.85rem; color:var(--muted); font-weight:600; padding:6px 0; } th:first-child { text-align:left; }
+td { border-top:1px solid var(--line); padding:0; } td.c { width:76px; text-align:center; }
+.tick { display:flex; align-items:center; justify-content:center; min-height:50px; cursor:pointer; }
+input[type=checkbox] { width:25px; height:25px; accent-color:var(--accent); margin:0; flex:none; }
+.check { display:flex; gap:14px; align-items:center; font-weight:600; cursor:pointer; } .check small { display:block; font-weight:400; color:var(--muted); }
+dialog { border:0; border-radius:20px; padding:20px; width:min(560px,calc(100vw - 24px)); max-height:92dvh; overflow:auto; background:var(--surface); color:var(--ink); }
+dialog::backdrop { background:rgba(10,18,6,.55); } dialog h2 { margin:0 0 14px; }
+.acts { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; } .acts .primary { flex:1; }
+#toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:12px 20px; border-radius:14px; font-weight:600; width:max-content; max-width:92vw; z-index:9; }
+</style>
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');</script>
+</head>
+<body>
+<div class="wrap"><header><h1 id="title">Leaders</h1><button id="out" class="plain" type="button" hidden>Sign out</button></header><main id="view"><p class="muted">Loading…</p></main></div>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js';
+import { getAuth, inMemoryPersistence, setPersistence, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js';
+import { ref, onValue, set, update, remove, push } from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-database.js';
+import { db, firebaseConfig, usingEmulator } from '/js/firebase.js';
+import { auth, watchMe, leave } from '/js/leaders.js';
+import { SECTIONS, emailKey, cleanEmail, validEmail, canEdit, canNotify } from '/js/sections.js';
+
+const NOTIFY_URL = 'https://app.aspenward.com/api/notify';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const view = $('#view'), dlg = $('#dlg');
+let me = { user: null, access: null };
+let live = null;            // stops the open screen's database listener
+let toastTimer;
+
+function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500); }
+const problem = (e) => /permission/i.test(`${e?.code} ${e?.message}`) ? 'You don’t have access to change that.' : e?.code === 'auth/network-request-failed' ? 'No internet connection. Try again.' : 'That didn’t save. Try again.';
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const niceDay = (k) => (k ? new Date(`${k}T12:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '');
+const to12 = (t) => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
+const to24 = (t) => { const m = /^(\d+):(\d+) (AM|PM)$/.exec(t || ''); return m ? `${String((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0)).padStart(2, '0')}:${m[2]}` : ''; };
+const rows = (o) => Object.entries(o || {}).filter(([, v]) => v).map(([id, v]) => ({ id, ...v }));
+
+// ---------- Screens ----------
+function show(title, html) { $('#title').textContent = title; document.title = `${title} · Aspen Ward`; view.innerHTML = html; }
+const go = (hash) => { location.hash = hash; };
+
+function route() {
+  live?.(); live = null;
+  if (dlg.open) dlg.close();
+  $('#out').hidden = !me.user;
+  if (!me.user) return signIn();
+  if (me.error) return show('Leaders', '<div class="card"><p>Couldn’t check your access. Check your connection and reload this page.</p></div>');
+  if (!me.access) {
+    const ok = me.user.emailVerified;
+    show('Almost there', `<div class="card"><p>You’re signed in as <strong>${esc(me.user.email)}</strong>, but ${ok ? 'nobody has given that email access yet. Ask the person who runs the ward app to add it.' : 'that email isn’t confirmed yet.'}</p>${ok ? '' : '<button class="primary wide" id="confirm">Email me a link to confirm it</button>'}</div>`);
+    $('#confirm')?.addEventListener('click', () => sendLink(me.user.email));
+    return;
+  }
+  const next = new URLSearchParams(location.search).get('next');
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (next && SECTIONS.some((s) => s.href?.split('#')[0] === next.split('#')[0] && canEdit(me.access, s.id))) { location.href = next; return; }
+  const id = location.hash.slice(1), s = SECTIONS.find((x) => x.id === id);
+  if (id === 'people' && me.access.admin) return people();
+  if (s?.group && canEdit(me.access, id)) return group(s);
+  home();
+}
+
+function signIn() {
+  show('Leader sign in', `<form class="card" id="in">
+    <label class="f">Email<input name="email" type="email" autocomplete="username" required></label>
+    <label class="f">Password<input name="pw" type="password" autocomplete="current-password" required></label>
+    <p class="bad" id="err" role="alert"></p>
+    <button class="primary wide">Sign in</button></form>
+    <p style="text-align:center"><button class="plain" id="forgot" type="button">First time, or forgot your password?</button></p>`);
+  $('#in').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true; $('#err').textContent = '';
+    try { await signInWithEmailAndPassword(auth, cleanEmail(f.email.value), f.pw.value); }
+    catch (x) { $('#err').textContent = x.code === 'auth/network-request-failed' ? problem(x) : x.code === 'auth/too-many-requests' ? 'Too many tries. Wait a few minutes.' : 'That email or password isn’t right.'; b.disabled = false; }
+  });
+  $('#forgot').addEventListener('click', () => {
+    const email = $('#in').email; if (!validEmail(email.value)) { $('#err').textContent = 'Type your email above first.'; email.focus(); return; }
+    sendLink(email.value);
+  });
+}
+
+// The "choose a password" email. Using it also proves the address is theirs.
+async function mailLink(email) {
+  try { await sendPasswordResetEmail(auth, cleanEmail(email), { url: `${location.origin}/leaders` }); }
+  catch (e) { if (!/continue-uri|continue-url/.test(e.code)) throw e; await sendPasswordResetEmail(auth, cleanEmail(email)); }
+}
+async function sendLink(email) {
+  try { await mailLink(email); } catch (e) { if (e.code !== 'auth/user-not-found') { toast('Couldn’t send the email. Try again in a few minutes.'); return; } }
+  toast('If that email has access, a link is on its way. Check spam too.');
+}
+
+function home() {
+  const mine = SECTIONS.filter((s) => canEdit(me.access, s.id)), loud = SECTIONS.filter((s) => canNotify(me.access, s.id));
+  show(`Hi, ${me.access.name.split(' ')[0]}`, `
+    ${me.access.admin ? `<div class="list"><button class="row" data-go="people"><span class="ico">👥</span><span class="grow"><strong>People &amp; access</strong><small>Add leaders and check what they can do</small></span>›</button></div>` : ''}
+    <h2>Your sections</h2>${mine.length ? `<div class="list">${mine.map((s) => s.group
+      ? `<button class="row" data-go="${s.id}"><span class="ico">${s.icon}</span><strong class="grow">${s.name}</strong>›</button>`
+      : `<a class="row" style="text-decoration:none" href="${s.href}"><span class="ico">${s.icon}</span><strong class="grow">${s.name}</strong>›</a>`).join('')}</div>` : '<p class="muted">No sections yet.</p>'}
+    ${loud.length ? `<h2>Send a notification</h2><div class="list">${loud.map((s) => `<button class="row" data-notify="${s.id}"><span class="ico">🔔</span><span class="grow"><strong>${s.name}</strong><small>Goes to ${s.audience}</small></span>›</button>`).join('')}</div>` : ''}`);
+}
+
+// ---------- People & access ----------
+let everyone = {};
+function people() {
+  show('People & access', '<p class="muted">Loading…</p>');
+  live = onValue(ref(db, 'access'), (snap) => {
+    everyone = snap.val() || {};
+    const list = Object.entries(everyone).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const summary = (p) => (p.admin ? 'Everything (admin)' : SECTIONS.filter((s) => canEdit(p, s.id)).map((s) => s.name + (canNotify(p, s.id) ? ' 🔔' : '')).join(', ') || 'No access');
+    view.innerHTML = `<p><button class="plain" data-go="">‹ Back</button></p><button class="primary wide" id="add">+ Add a leader</button><div class="list" style="margin-top:14px">${list.map(([k, p]) => `<button class="row" data-person="${esc(k)}"><span class="grow"><strong>${esc(p.name)}</strong><small>${esc(p.email)}</small><small>${esc(summary(p))}</small></span>›</button>`).join('')}</div>`;
+    $('#add').addEventListener('click', () => person());
+  }, (e) => toast(problem(e)));
+}
+
+function person(key) {
+  const p = key ? everyone[key] : { name: '', email: '', can: {} }, self = key === emailKey(me.user.email);
+  const box = (s, kind, label) => `<label class="tick"><input type="checkbox" data-s="${s.id}" data-k="${kind}" aria-label="${s.name}: ${label}"${p.can?.[s.id]?.[kind] ? ' checked' : ''}></label>`;
+  dlg.innerHTML = `<form id="pf"><h2>${key ? esc(p.name) : 'Add a leader'}</h2>
+    <label class="f">Name<input name="name" maxlength="80" required value="${esc(p.name)}"></label>
+    <label class="f">Email<input name="email" type="email" required value="${esc(p.email)}"${key ? ' readonly' : ''}></label>
+    <label class="check card"><input type="checkbox" name="admin"${p.admin ? ' checked' : ''}${self ? ' disabled' : ''}><span>Can do everything<small>${self ? 'You can’t remove your own admin access.' : 'Including adding and removing people'}</small></span></label>
+    <table id="grid"><thead><tr><th>Section</th><th>Edit</th><th>Notify</th></tr></thead><tbody>${SECTIONS.map((s) => `<tr><td>${s.icon} ${s.name}</td><td class="c">${box(s, 'edit', 'edit')}</td><td class="c">${s.notify ? box(s, 'notify', 'send notifications') : ''}</td></tr>`).join('')}</tbody></table>
+    <p class="bad" id="perr" role="alert"></p>
+    <div class="acts"><button class="primary">${key ? 'Save' : 'Save and email them a link'}</button><button type="button" data-close>Cancel</button></div>
+    ${key ? `<div class="acts"><button type="button" class="plain" id="again">Email a sign-in link again</button>${self ? '' : '<button type="button" class="plain bad" id="gone">Remove</button>'}</div>` : ''}</form>`;
+  const f = $('#pf'), grid = $('#grid');
+  const sync = () => { grid.hidden = f.admin.checked; }; sync();
+  f.admin.addEventListener('change', sync);
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = cleanEmail(f.email.value), name = f.name.value.trim(), k = key || emailKey(email);
+    if (!name) { $('#perr').textContent = 'Type a name.'; return; }
+    if (!validEmail(email)) { $('#perr').textContent = 'Check that email address.'; return; }
+    if (!key && everyone[k]) { $('#perr').textContent = `${everyone[k].name} already uses that email.`; return; }
+    const can = {};
+    grid.querySelectorAll('input:checked').forEach((i) => { (can[i.dataset.s] ??= {})[i.dataset.k] = true; });
+    const b = $('.primary', f); b.disabled = true;
+    try { await set(ref(db, `access/${k}`), { name, email, admin: f.admin.checked, can: f.admin.checked ? null : can }); }
+    catch (x) { $('#perr').textContent = problem(x); b.disabled = false; return; }
+    dlg.close();
+    if (key) toast('Saved'); else await invite(email, name);
+  });
+  $('#again')?.addEventListener('click', () => { dlg.close(); invite(p.email, p.name); });
+  $('#gone')?.addEventListener('click', async () => {
+    if (!confirm(`Remove ${p.name}? They lose access right away.`)) return;
+    try { await remove(ref(db, `access/${key}`)); dlg.close(); toast(`${p.name} removed`); } catch (x) { $('#perr').textContent = problem(x); }
+  });
+  dlg.showModal();
+}
+
+// Opens their account with a throwaway password on a second connection (so you
+// stay signed in), then emails the link where they choose their own.
+async function invite(email, name) {
+  const app = initializeApp(firebaseConfig, `invite-${Date.now()}`);
+  try {
+    const a = getAuth(app);
+    if (usingEmulator) connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true });
+    await setPersistence(a, inMemoryPersistence);
+    await createUserWithEmailAndPassword(a, cleanEmail(email), `${crypto.randomUUID()}Aa1!`).catch((e) => { if (e.code !== 'auth/email-already-in-use') throw e; });
+    await mailLink(email);
+    toast(`Done. ${name} has an email with a sign-in link.`);
+  } catch (e) { console.error(e); toast(`${name} is saved, but the email didn’t send. Open them and tap “Email a sign-in link again”.`); }
+  finally { deleteApp(app).catch(() => {}); }
+}
+
+// ---------- Group pages ----------
+const KINDS = {
+  news: { title: 'News', one: 'news', fields: [['title', 'Headline', 'text', 1], ['date', 'Date', 'date', 1], ['text', 'Details', 'area']], line: (x) => [x.title, niceDay(x.date)], fresh: () => ({ date: dayKey(new Date()) }) },
+  activities: { title: 'Activities', one: 'an activity', fields: [['title', 'What', 'text', 1], ['date', 'Date', 'date', 1], ['time', 'Time', 'time'], ['place', 'Where', 'text'], ['info', 'Details', 'area']], line: (x) => [x.title, [niceDay(x.date), x.time, x.place].filter(Boolean).join(' · ')] },
+  lessons: { title: 'Sunday lessons', one: 'a lesson', fields: [['date', 'Sunday', 'date', 1], ['topic', 'Topic', 'text', 1], ['teacher', 'Teacher', 'text']], line: (x) => [x.topic, [niceDay(x.id), x.teacher].filter(Boolean).join(' · ')] },
+  leaders: { title: 'Leaders', one: 'a leader', fields: [['name', 'Name', 'text', 1], ['role', 'Calling', 'text'], ['phone', 'Phone (anyone can see this)', 'tel']], line: (x) => [x.name, x.role || ''] },
+};
+const REMIND = [['dayBefore', 'Day before, 9 AM'], ['morning', 'That morning, 8 AM'], ['hourBefore', '1 hour before']];
+let gdata = {};
+function group(s) {
+  show(s.name, '<p class="muted">Loading…</p>');
+  live = onValue(ref(db, `groups/${s.id}`), (snap) => {
+    gdata = snap.val() || {};
+    const today = dayKey(new Date());
+    const block = ([k, K]) => {
+      let list = rows(gdata[k]);
+      if (k === 'activities') list.sort((a, b) => a.date.localeCompare(b.date)); else if (k === 'news') list.sort((a, b) => b.date.localeCompare(a.date)); else if (k === 'lessons') list.sort((a, b) => a.id.localeCompare(b.id)); else list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      const old = (x) => (k === 'activities' && x.date < today) || (k === 'lessons' && x.id < today);
+      return `<div class="head"><h2>${K.title}</h2><button class="plain" data-item="${k}">+ Add</button></div>${list.length ? `<div class="list">${list.map((x) => { const [a, b] = K.line(x); return `<button class="row" data-item="${k}" data-id="${esc(x.id)}"><span class="grow"><strong>${esc(a)}</strong><small>${esc(b)}${old(x) ? ' · past, no longer shown' : ''}</small></span>Edit</button>`; }).join('')}</div>` : '<p class="muted small">Nothing yet.</p>'}`;
+    };
+    view.innerHTML = `<p><button class="plain" data-go="">‹ Back</button></p>
+      ${canNotify(me.access, s.id) ? `<button class="wide" data-notify="${s.id}">🔔 Send a notification</button>` : ''}
+      ${Object.entries(KINDS).map(block).join('')}
+      <div class="head"><h2>About</h2><button class="plain" id="about">Edit</button></div><div class="card"><p>${esc(gdata.intro) || '<span class="muted">No welcome message.</span>'}</p><p class="muted small" style="margin:0">Sunday room: ${esc(gdata.room) || 'not set'}</p></div>
+      <p><a href="https://app.aspenward.com/#${s.id}">See it in the app</a></p>`;
+    $('#about').addEventListener('click', () => form(`About ${s.name}`, [['intro', 'Welcome message', 'area'], ['room', 'Sunday room', 'text']], gdata, (v) => update(ref(db, `groups/${s.id}`), v)));
+    view.dataset.group = s.id;
+  }, (e) => toast(problem(e)));
+}
+
+function item(kind, id) {
+  const g = view.dataset.group, K = KINDS[kind], base = `groups/${g}/${kind}`;
+  const loud = canNotify(me.access, g) && (kind === 'news' || kind === 'activities');
+  const tick = (k, label, small, on) => `<label class="check" style="margin-bottom:14px"><input type="checkbox" name="${k}"${on ? ' checked' : ''}><span>${label}${small ? `<small>${small}</small>` : ''}</span></label>`;
+  const was = id ? { ...gdata[kind][id], ...(kind === 'lessons' ? { date: id } : {}) } : (K.fresh?.() || {});
+  form(id ? 'Edit' : `Add ${K.one}`, K.fields, was, (v) => {
+    if (kind === 'lessons') { const { date, ...rest } = v; return update(ref(db, base), { ...(id && id !== date ? { [id]: null } : {}), [date]: rest }); }
+    if (kind === 'news' || kind === 'activities') {
+      if (!id) { v.created = Date.now(); v.notify = !!$('#ff').elements.notify?.checked; }
+      if (kind === 'activities' && loud) v.remind = Object.fromEntries(REMIND.map(([k]) => [k, $('#ff').elements[k].checked]));
+    }
+    if (kind === 'leaders') v.order = was.order ?? rows(gdata.leaders).length;
+    return id ? update(ref(db, `${base}/${id}`), v) : set(push(ref(db, base)), v);
+  }, id && (() => remove(ref(db, `${base}/${id}`))), loud ? (id ? '' : tick('notify', 'Notify followers', 'Goes out 20 to 30 minutes after you save, so you can fix mistakes', true)) + (kind === 'activities' ? `<p><strong>Remind followers</strong></p>${REMIND.map(([k, l]) => tick(k, l, '', was.remind?.[k])).join('')}` : '') : '');
+}
+
+function form(title, fields, value, save, del, extra = '') {
+  const input = ([k, label, type, need]) => `<label class="f">${label}${type === 'area' ? `<textarea name="${k}" maxlength="2000">${esc(value[k])}</textarea>` : `<input name="${k}" type="${type}" maxlength="200"${need ? ' required' : ''} value="${esc(type === 'time' ? to24(value[k]) : value[k])}">`}</label>`;
+  dlg.innerHTML = `<form id="ff"><h2>${esc(title)}</h2>${fields.map(input).join('')}${extra}<p class="bad" id="ferr" role="alert"></p><div class="acts"><button class="primary">Save</button><button type="button" data-close>Cancel</button>${del ? '<button type="button" class="plain bad" id="del">Delete</button>' : ''}</div></form>`;
+  const run = async (fn, done) => { const all = dlg.querySelectorAll('button'); all.forEach((b) => { b.disabled = true; }); try { await fn(); dlg.close(); toast(done); } catch (e) { $('#ferr').textContent = problem(e); all.forEach((b) => { b.disabled = false; }); } };
+  $('#ff').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = Object.fromEntries(fields.map(([k, , type]) => { const x = e.target.elements[k].value.trim(); return [k, type === 'time' && x ? to12(x) : x || null]; }));
+    if (fields[0][0] === 'date' && new Date(`${v.date}T12:00`).getDay() !== 0) { $('#ferr').textContent = 'Pick a Sunday.'; return; }
+    run(() => save(v), 'Saved');
+  });
+  $('#del')?.addEventListener('click', () => { if (confirm('Delete this?')) run(del, 'Deleted'); });
+  dlg.showModal();
+}
+
+// ---------- Notifications ----------
+function notify(id) {
+  const s = SECTIONS.find((x) => x.id === id);
+  dlg.innerHTML = `<form id="nf"><h2>Notify: ${s.name}</h2><p class="muted">Goes right away to ${s.audience}.</p><label class="f">Title<input name="title" maxlength="60" required></label><label class="f">Message<textarea name="body" maxlength="180" required></textarea></label><p class="bad" id="nerr" role="alert"></p><div class="acts"><button class="primary">Send now</button><button type="button" data-close>Cancel</button></div></form>`;
+  $('#nf').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target, b = $('.primary', f); b.disabled = true;
+    try {
+      const r = await fetch(NOTIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await me.user.getIdToken()}` }, body: JSON.stringify({ section: id, title: f.title.value.trim(), body: f.body.value.trim() }) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(out.error), { status: r.status });
+      dlg.close(); toast(`Sent to ${out.sent} phone${out.sent === 1 ? '' : 's'}`);
+    } catch (x) { $('#nerr').textContent = x.status === 403 ? 'You don’t have permission to notify this group.' : x.status === 409 ? 'Phones stay quiet from 9 PM to 7 AM. Send it in the morning.' : x.status === 429 ? 'One was just sent. Wait a minute.' : 'It may not have sent. Check your phone before trying again.'; b.disabled = false; }
+  });
+  dlg.showModal();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('close' in b.dataset) dlg.close();
+  else if ('go' in b.dataset) go(b.dataset.go);
+  else if (b.dataset.person) person(b.dataset.person);
+  else if (b.dataset.notify) notify(b.dataset.notify);
+  else if (b.dataset.item) item(b.dataset.item, b.dataset.id);
+});
+$('#out').addEventListener('click', () => leave());
+addEventListener('hashchange', route);
+watchMe((next) => { const same = JSON.stringify(next.access) === JSON.stringify(me.access) && next.user?.uid === me.user?.uid && next.user; me = next; if (!same) route(); });
+</script>
+</body>
+</html>

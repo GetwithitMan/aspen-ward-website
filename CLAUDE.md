@@ -35,6 +35,7 @@ program scales itself to two pages.
 |------|---------|
 | `index.html` | Main public page - program, events, announcements |
 | `admin.html` | Admin panel for editing program/events/missionaries |
+| `leaders.html` | Leader sign-in, group page editor, People & access |
 | `classrooms.html` | Public classroom finder with interactive floorplan |
 | `classrooms-admin.html` | Admin for room assignments |
 | `print.html` | Two-page printable program (scales content to fit) |
@@ -63,6 +64,8 @@ Firebase Realtime Database
 ├── sundayProgram    # Sunday service data (sections, speakers, etc.)
 ├── events           # Ward activities and events
 ├── missionaries     # Missionary/military member info
+├── groups           # ym / yw / rs / pr pages shown in the app
+├── access           # Who can edit and notify what (admins only)
 ├── classrooms       # Room assignments by schedule type
 └── siteSettings     # Site-wide config (nav visibility, etc.)
                      # also coverUpload: the one-time uploaded program cover
@@ -73,9 +76,13 @@ Firebase Realtime Database
 
 ### Authentication
 
-Admin pages use simple password auth stored in sessionStorage:
-- Key: `admin-auth` (shared between admin.html and classrooms-admin.html)
-- Password is hardcoded in the HTML files
+Leaders sign in at `/leaders` with Firebase Auth (email + password they choose from an emailed link).
+- `access/{email with dots as commas}` holds `{ name, email, admin, can: { <section>: { edit, notify } } }`,
+  edited on `/leaders#people`. Only admins can write it.
+- `js/sections.js` is the one list of sections. The checkboxes and `database.rules.json` both come from it:
+  after changing it run `npm run rules`, then publish the rules.
+- Editing pages call `requireAccess()` from `js/leaders.js`. That only hides things; the **rules** enforce access.
+- `teaching/sundays` is deliberately open to write: teachers and outside subs sign up without a leader login.
 
 ### CSS Design System
 
