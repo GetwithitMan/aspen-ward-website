@@ -13,7 +13,7 @@
 - **Database rules now enforce access.** Before, anyone could change anything. Teacher Sunday sign-ups stay open.
 - **Notify** lets a leader send a message right away, have a new post or activity alert followers, and set activity
   reminders. Without it, posts are silent. Nothing is sent from 9 PM to 7 AM. Needs the matching app release
-  (`aw-2026-12-27-1`, `api/notify.js`).
+  (`aw-2026-12-27-32`, `api/notify.js`).
 - Saving events, temple or missionaries no longer counts as a program update.
 
 ## December 13, 2026
